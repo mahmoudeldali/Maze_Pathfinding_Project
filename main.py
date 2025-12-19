@@ -224,3 +224,56 @@ if result:
     print(result)
 else:
     print("No path found")
+
+##########################################
+from collections import deque
+
+def bfs_maze(maze, start, goal):
+    rows = len(maze)
+    cols = len(maze[0])
+
+    # الاتجاهات: up, down, left, right
+    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+    queue = deque()
+    queue.append((start, [start]))  # (current_position, path)
+    visited = set()
+    visited.add(start)
+
+    while queue:
+        (x, y), path = queue.popleft()
+
+        # لو وصلنا للهدف
+        if (x, y) == goal:
+            return path
+
+        for dx, dy in directions:
+            nx, ny = x + dx, y + dy
+
+            if (0 <= nx < rows and
+                0 <= ny < cols and
+                maze[nx][ny] == 0 and
+                (nx, ny) not in visited):
+
+                visited.add((nx, ny))
+                queue.append(((nx, ny), path + [(nx, ny)]))
+
+    return None
+maze = [
+    [0, 1, 0, 0, 0],
+    [0, 1, 0, 1, 0],
+    [0, 0, 0, 1, 0],
+    [1, 1, 0, 0, 0],
+    [0, 0, 0, 1, 0]
+]
+
+start = (0, 0)
+goal = (4, 4)
+
+path = bfs_maze(maze, start, goal)
+
+if path:
+    print("Path found:")
+    print(path)
+else:
+    print("No path found")
