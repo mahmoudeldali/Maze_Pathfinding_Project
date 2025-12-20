@@ -1,24 +1,94 @@
-def dfs(graph, node, visited):
-    if node not in visited:
-        print(node)
-        visited.add(node)
 
-        for neighbor in graph[node]:
-            dfs(graph, neighbor, visited)
 
-# مثال على الرسم البياني
-graph = {
-    'A': ['B', 'C'],
-    'B': ['D', 'E'],
-    'C': ['F'],
-    'D': [],
-    'E': [],
-    'F': []
-}
+maze = [
+    ['S', 0, 1, 0],
+    [1, 0, 1, 0],
+    [0, 0, 0, 0],
+    [0, 1, 1, 'G']
+]
+start = (0, 0)
+goal = (3, 3)
 
+ROWS, COLS = len(maze), len(maze[0])
+moves = [(0,1), (1,0), (0,-1), (-1,0)]  
+#============================================
+# Depth-First Search (DFS) Implementation
+def dfs(r, c, visited, path):
+    # خارج الحدود أو حائط أو اتزار قبل كده
+    if r < 0 or r >= ROWS or c < 0 or c >= COLS or maze[r][c] == 1 or (r,c) in visited:
+        return False
+
+    visited.add((r, c))
+    path.append((r, c))
+
+    # لو وصلنا للهدف
+    if maze[r][c] == 'G':
+        return True
+
+    # جرّب كل الاتجاهات
+    for dr, dc in moves:
+        if dfs(r + dr, c + dc, visited, path):
+            return True
+
+    # رجوع للخلف (dead end)
+    path.pop()
+    return False
+
+# تشغيل DFS
 visited = set()
-dfs(graph, 'A', visited)
+path = []
+
+dfs(0, 0, visited, path)
+
+print("Path found:", path)
+print("=================================")
+##########################################
+# Maze Pathfinding using Breadth-First Search (BFS)
+from collections import deque
+
+def bfs_maze(maze, start, goal):
+    rows = len(maze)
+    cols = len(maze[0])
+
+    # الاتجاهات: up, down, left, right
+    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+    queue = deque()
+    queue.append((start, [start]))  # (current_position, path)
+    visited = set()
+    visited.add(start)
+
+    while queue:
+        (x, y), path = queue.popleft()
+
+        # لو وصلنا للهدف
+        if (x, y) == goal:
+            return path
+
+        for dx, dy in directions:
+            nx, ny = x + dx, y + dy
+
+            if (0 <= nx < rows and
+                0 <= ny < cols and
+                maze[nx][ny] == 0 and
+                (nx, ny) not in visited):
+
+                visited.add((nx, ny))
+                queue.append(((nx, ny), path + [(nx, ny)]))
+
+    return None
+# Run BFS
+path = bfs_maze(maze, start, goal)
+
+if path:
+    print("Path found:")
+    print(path)
+else:
+    print("No path found")
+print("=================================")
+
 ####################################################
+# Maze Pathfinding using Uniform Cost Search (UCS)
 import heapq
 
 def ucs_maze(maze, start, goal):
@@ -56,18 +126,9 @@ def ucs_maze(maze, start, goal):
                         (cost + 1, (nx, ny), path + [(nx, ny)])
                     )
     
-    return None, None  # لو مفيش حل
+    return None, None  
 
 # -----------------------------
-# مثال للتشغيل
-maze = [
-    [0, 0, 0, 1],
-    [1, 1, 0, 1],
-    [0, 0, 0, 0]
-]
-
-start = (0, 0)
-goal = (2, 3)
 
 cost, path = ucs_maze(maze, start, goal)
 
@@ -76,7 +137,9 @@ if path:
     print("Path:", path)
 else:
     print("No path found!")
+print("=================================")
 ####################################################
+# Maze Pathfinding using A* Search Algorithm
 import heapq
 
 class Node:
@@ -138,38 +201,19 @@ def astar(maze, start, goal):
 
     return None
 
-
-maze = [
-    [0, 1, 0, 0, 0],
-    [0, 1, 0, 1, 0],
-    [0, 0, 0, 1, 0],
-    [1, 1, 0, 0, 0],
-    [0, 0, 0, 1, 0]
-]
-
-start = (0, 0)
-goal = (4, 4)
+# Run A* Search
 
 path = astar(maze, start, goal)
 print("Shortest Path:", path)
 
 ####################################################
+print("=================================")
 
 ##########################################
 # Maze Pathfinding using Iterative Deepening Search (IDS)
 
-maze = [
-    ['S', 0, 1, 0],
-    [1, 0, 1, 0],
-    [0, 0, 0, 0],
-    [0, 1, 1, 'G']
-]
-
-ROWS = len(maze)
-COLS = len(maze[0])
 
 # Directions: Right, Left, Down, Up
-directions = [(0,1), (0,-1), (1,0), (-1,0)]
 
 def find_start(maze):
     for r in range(ROWS):
@@ -196,7 +240,7 @@ def depth_limited_search(r, c, depth, visited, path):
     visited.add((r, c))
     path.append((r, c))
 
-    for dr, dc in directions:
+    for dr, dc in moves:
         nr, nc = r + dr, c + dc
         if is_valid(nr, nc, visited):
             if depth_limited_search(nr, nc, depth - 1, visited, path):
@@ -226,54 +270,3 @@ else:
     print("No path found")
 
 ##########################################
-from collections import deque
-
-def bfs_maze(maze, start, goal):
-    rows = len(maze)
-    cols = len(maze[0])
-
-    # الاتجاهات: up, down, left, right
-    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-
-    queue = deque()
-    queue.append((start, [start]))  # (current_position, path)
-    visited = set()
-    visited.add(start)
-
-    while queue:
-        (x, y), path = queue.popleft()
-
-        # لو وصلنا للهدف
-        if (x, y) == goal:
-            return path
-
-        for dx, dy in directions:
-            nx, ny = x + dx, y + dy
-
-            if (0 <= nx < rows and
-                0 <= ny < cols and
-                maze[nx][ny] == 0 and
-                (nx, ny) not in visited):
-
-                visited.add((nx, ny))
-                queue.append(((nx, ny), path + [(nx, ny)]))
-
-    return None
-maze = [
-    [0, 1, 0, 0, 0],
-    [0, 1, 0, 1, 0],
-    [0, 0, 0, 1, 0],
-    [1, 1, 0, 0, 0],
-    [0, 0, 0, 1, 0]
-]
-
-start = (0, 0)
-goal = (4, 4)
-
-path = bfs_maze(maze, start, goal)
-
-if path:
-    print("Path found:")
-    print(path)
-else:
-    print("No path found")
